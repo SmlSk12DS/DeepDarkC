@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepDark — врата в тишину</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #03050a;
+            color: #aaccff;
+            font-family: 'Inter', 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .background {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 40% 40%, #0a1a2a, #03050a 70%);
+            animation: slowDrift 60s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+        
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 15px 60px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 72px 430px, #aaf, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 850px 220px, #8cf, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 1000px 1000px;
+            opacity: 0.5;
+            animation: twinkle 4s infinite alternate;
+            z-index: 1;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.4; }
+            100% { opacity: 0.8; }
+        }
+        
+        .lamp {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle at bottom right, rgba(60, 160, 255, 0.25), transparent 70%);
+            filter: blur(60px);
+            animation: lampPulse 5s infinite alternate ease-in-out;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        @keyframes lampPulse {
+            0% { opacity: 0.2; transform: scale(0.9); }
+            100% { opacity: 0.6; transform: scale(1.2); }
+        }
+        
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.02) 0px, rgba(100, 180, 255, 0.02) 1px, transparent 2px);
+            z-index: 16;
+            pointer-events: none;
+            animation: scan 10s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+        
+        .menu {
+            text-align: center;
+            padding: 60px 80px;
+            background: rgba(5, 10, 20, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 180, 255, 0.25);
+            box-shadow: 0 0 50px rgba(0, 100, 200, 0.2);
+            z-index: 10;
+            position: relative;
+            max-width: 700px;
+            width: 90%;
+            border-radius: 8px;
+            animation: menuAppear 1.5s ease-out;
+        }
+        
+        @keyframes menuAppear {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        h1 {
+            font-size: 72px;
+            font-weight: 300;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #fff, #7ac7ff, #3a6ea5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            animation: titleGlow 3s infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            0% { letter-spacing: 12px; filter: drop-shadow(0 0 20px rgba(70, 160, 255, 0.3)); }
+            100% { letter-spacing: 14px; filter: drop-shadow(0 0 30px rgba(100, 200, 255, 0.7)); }
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 50px;
+            color: #aac9ff;
+            letter-spacing: 6px;
+            border-bottom: 1px solid rgba(100, 180, 255, 0.3);
+            padding-bottom: 25px;
+        }
+        
+        .button-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 40px 0;
+        }
+        
+        .menu-item {
+            display: block;
+            width: 100%;
+            padding: 18px 25px;
+            background: rgba(10, 20, 35, 0.5);
+            backdrop-filter: blur(5px);
+            color: #d0e4ff;
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            font-family: 'Inter', monospace;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.4s;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+        
+        .menu-item:hover {
+            background: rgba(30, 70, 130, 0.6);
+            color: white;
+            border-color: #8ccbff;
+            box-shadow: 0 0 30px rgba(70, 160, 255, 0.5);
+            transform: scale(1.02);
+            letter-spacing: 8px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            color: #6a8fb0;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #7ac7ff;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .cursor {
+            width: 12px;
+            height: 22px;
+            background: #7ac7ff;
+            animation: blink 1s infinite;
+            margin-left: 5px;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .version {
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            color: #2a4b6e;
+            font-size: 13px;
+            z-index: 20;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background"></div>
+    <div class="stars"></div>
+    <div class="lamp"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+    
+    <div class="menu">
+        <h1>DEEPDARK</h1>
+        <div class="subtitle">врата в тишину</div>
+        
+        <div class="button-grid">
+            <button class="menu-item" onclick="startGame()"><span>▶ начать погружение</span></button>
+            <button class="menu-item" onclick="location.href='legend.html'"><span>👁 легенда</span></button>
+        </div>
+        
+        <div class="footer">
+            <div class="pulse-dot"></div>
+            <span>ЖДУ КОМАНДЫ</span>
+            <div class="cursor"></div>
+            <div class="pulse-dot"></div>
+        </div>
+    </div>
+    
+    <div class="version">v.1.0 deepdark · NullsFall</div>
+
+    <script>
+        function startGame() {
+            window.location.href = 'chapter0.html';
+        }
+        
+        document.body.onkeydown = function(e) {
+            if (e.keyCode === 32) {
+                e.preventDefault();
+                startGame();
+            }
+        };
+    </script>
+</body>
+</html>

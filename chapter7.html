@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepDark — Глава 7: 9 ИСПЫТАНИЙ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #03050a;
+            color: #aaccff;
+            font-family: 'Inter', 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Финальный фон */
+        .background {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 30%, #0a0a1a, #000000 100%);
+            animation: slowDrift 120s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+        
+        /* Эффект финального шума */
+        .final-noise {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.01) 0px,
+                rgba(100, 0, 255, 0.02) 2px,
+                transparent 4px
+            );
+            animation: noiseShift 0.2s infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        @keyframes noiseShift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(0, 3px); }
+        }
+        
+        /* Все лампы сразу */
+        .lamp-red {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 50, 50, 0.2), transparent 70%);
+            filter: blur(70px);
+            animation: redPulse 3s infinite alternate;
+            z-index: 3;
+        }
+        
+        .lamp-blue {
+            position: absolute;
+            bottom: 10%;
+            right: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(50, 100, 255, 0.2), transparent 70%);
+            filter: blur(70px);
+            animation: bluePulse 4s infinite alternate;
+            z-index: 3;
+        }
+        
+        .lamp-purple {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(150, 50, 255, 0.15), transparent 70%);
+            filter: blur(100px);
+            animation: purplePulse 5s infinite alternate;
+            z-index: 3;
+        }
+        
+        @keyframes redPulse {
+            0% { opacity: 0.1; transform: scale(0.9); }
+            100% { opacity: 0.3; transform: scale(1.2); }
+        }
+        
+        @keyframes bluePulse {
+            0% { opacity: 0.1; transform: scale(0.9); }
+            100% { opacity: 0.3; transform: scale(1.2); }
+        }
+        
+        @keyframes purplePulse {
+            0% { opacity: 0.1; transform: scale(0.9); }
+            100% { opacity: 0.3; transform: scale(1.3); }
+        }
+        
+        /* Эффекты */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 20%, rgba(0, 0, 0, 0.95) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.01) 0px, rgba(150, 0, 255, 0.02) 1px, transparent 2px);
+            z-index: 16;
+            pointer-events: none;
+            animation: scan 6s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+        
+        /* Основной контейнер */
+        .game-container {
+            position: relative;
+            z-index: 20;
+            width: 95%;
+            max-width: 900px;
+            background: rgba(5, 5, 15, 0.9);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2px solid rgba(200, 200, 255, 0.3);
+            box-shadow: 0 0 100px rgba(100, 0, 200, 0.3);
+            border-radius: 24px;
+            padding: 30px;
+            animation: appear 1s ease-out;
+        }
+        
+        @keyframes appear {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Шапка */
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(200, 200, 255, 0.4);
+        }
+        
+        .chapter-title {
+            font-size: 36px;
+            color: #c0c0ff;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            text-shadow: 0 0 30px #a0a0ff;
+        }
+        
+        .trial-counter {
+            background: rgba(30, 20, 50, 0.8);
+            padding: 10px 25px;
+            border-radius: 40px;
+            border: 2px solid #a0a0ff;
+            color: #d0d0ff;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        /* Основная область */
+        .trial-area {
+            min-height: 300px;
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #404060;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+        
+        .trial-name {
+            font-size: 32px;
+            color: #d0d0ff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-align: center;
+        }
+        
+        .trial-description {
+            font-size: 20px;
+            color: #b0b0ff;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.6;
+            max-width: 600px;
+        }
+        
+        .trial-visual {
+            width: 100%;
+            height: 150px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        /* Спецэффекты для испытаний */
+        .eyes-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .eye {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            animation: eyeBlink 3s infinite;
+        }
+        
+        .eye::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #1a0a2a;
+            border-radius: 50%;
+            top: 15px;
+            left: 15px;
+            animation: eyeMove 2s infinite alternate;
+        }
+        
+        @keyframes eyeBlink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        
+        @keyframes eyeMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(5px, 5px); }
+        }
+        
+        .pulse-text {
+            font-size: 48px;
+            color: #ff6b6b;
+            animation: textPulse 1s infinite;
+        }
+        
+        @keyframes textPulse {
+            0% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.5; transform: scale(1); }
+        }
+        
+        .scan-effect {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #a0a0ff, transparent);
+            animation: scanMove 2s infinite;
+        }
+        
+        @keyframes scanMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Кнопки действий */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            background: transparent;
+            border: 2px solid #a0a0ff;
+            color: #d0d0ff;
+            padding: 15px 40px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 50px;
+            letter-spacing: 3px;
+            min-width: 200px;
+        }
+        
+        .action-btn:hover {
+            background: #3a3a6a;
+            border-color: #ffffff;
+            color: white;
+            box-shadow: 0 0 40px #a0a0ff;
+            transform: scale(1.05);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Прогресс испытаний */
+        .trials-progress {
+            margin: 30px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #a0a0ff;
+            font-size: 16px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(30, 20, 50, 0.6);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6060c0, #a0a0ff, #ffffff);
+            box-shadow: 0 0 30px #a0a0ff;
+            transition: width 0.3s ease;
+        }
+        
+        /* Системное сообщение */
+        .system-message {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(30, 20, 50, 0.5);
+            border-left: 6px solid #a0a0ff;
+            font-size: 18px;
+            color: #c0c0ff;
+            border-radius: 0 12px 12px 0;
+        }
+        
+        /* Кнопка назад */
+        .back-button {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .back-btn {
+            background: transparent;
+            border: 1px solid #505080;
+            color: #8080b0;
+            padding: 10px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 3px;
+            border-radius: 40px;
+        }
+        
+        .back-btn:hover {
+            border-color: #a0a0ff;
+            color: #d0d0ff;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Фоны -->
+    <div class="background"></div>
+    <div class="final-noise"></div>
+    <div class="lamp-red"></div>
+    <div class="lamp-blue"></div>
+    <div class="lamp-purple"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+    
+    <!-- Глава 7 -->
+    <div class="game-container">
+        <div class="chapter-header">
+            <div class="chapter-title">◈ 9 ИСПЫТАНИЙ ◈</div>
+            <div class="trial-counter" id="trialCounter">1 / 9</div>
+        </div>
+        
+        <!-- Область испытания -->
+        <div class="trial-area" id="trialArea">
+            <div class="trial-name" id="trialName">ИСПЫТАНИЕ 1: ГЛАЗА В СТЕНЕ</div>
+            <div class="trial-description" id="trialDesc">
+                На стене проступают очертания глаз. Они открываются один за другим.<br>
+                Смотри в экран. Не оборачивайся.
+            </div>
+            <div class="trial-visual" id="trialVisual">
+                <!-- Динамически заполняется -->
+            </div>
+        </div>
+        
+        <!-- Кнопки действий -->
+        <div class="action-buttons" id="actionButtons">
+            <button class="action-btn" onclick="completeTrial(true)">ПРОЙТИ</button>
+            <button class="action-btn" onclick="completeTrial(false)">СДАться</button>
+        </div>
+        
+        <!-- Прогресс -->
+        <div class="trials-progress">
+            <div class="progress-label">
+                <span>ПРОЙДЕНО ИСПЫТАНИЙ</span>
+                <span id="progressText">1 / 9</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 11%;"></div>
+            </div>
+        </div>
+        
+        <!-- Системное сообщение -->
+        <div class="system-message" id="systemMsg">
+            ⚡ ИСПЫТАНИЕ 1/9. НЕ ОБОРАЧИВАЙСЯ.
+        </div>
+        
+        <!-- Кнопка назад -->
+        <div class="back-button">
+            <button class="back-btn" onclick="goBack()">◄ НАЗАД</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ЗВУКИ ====================
+        const sounds = {
+            fan: new Audio('fan.mp3'),
+            knock: new Audio('knock.mp3'),
+            whisper: new Audio('whisper.mp3'),
+            creak: new Audio('creak.mp3'),
+            noise: new Audio('noise.mp3')
+        };
+        
+        // Настройка звуков
+        if (sounds.fan) {
+            sounds.fan.loop = true;
+            sounds.fan.volume = 0.15;
+            try { sounds.fan.play(); } catch(e) {}
+        }
+        
+        if (sounds.noise) {
+            sounds.noise.loop = true;
+            sounds.noise.volume = 0.1;
+            try { sounds.noise.play(); } catch(e) {}
+        }
+        
+        // ==================== ИГРОВЫЕ ПЕРЕМЕННЫЕ ====================
+        let currentTrial = 1;
+        const totalTrials = 9;
+        let passedTrials = 0;
+        let failedTrials = 0;
+        let gameActive = true;
+        
+        // Данные испытаний
+        const trials = [
+            {
+                name: "ИСПЫТАНИЕ 1: ГЛАЗА В СТЕНЕ",
+                desc: "На стене проступают очертания глаз. Их шесть. Они смотрят на тебя. Смотри в экран. Не оборачивайся.",
+                visual: "eyes"
+            },
+            {
+                name: "ИСПЫТАНИЕ 2: ШЁПОТ КАСПЕР_БАЛАКОВО",
+                desc: "Ты слышишь шёпот. Он называет твоё имя. Твою улицу. Твой дом. Он знает всё. Сохрани рассудок.",
+                visual: "whisper"
+            },
+            {
+                name: "ИСПЫТАНИЕ 3: СКАНЕР ЛИЦА",
+                desc: "Красная линия сканирует твоё лицо. Она ищет что-то в тебе. Не двигайся. Пусть сканирует.",
+                visual: "scan"
+            },
+            {
+                name: "ИСПЫТАНИЕ 4: ШЕСТЬ ТЕНЕЙ",
+                desc: "В комнате шесть теней. Но ты один. Они ждут. Сосчитай их. Не ошибись.",
+                visual: "shadows"
+            },
+            {
+                name: "ИСПЫТАНИЕ 5: СИНЯЯ ЛАМПА",
+                desc: "Лампа в углу мигает. С каждым миганием она ближе. Смотри на неё. Не отводи взгляд.",
+                visual: "lamp"
+            },
+            {
+                name: "ИСПЫТАНИЕ 6: ГОЛОС С ЧЕРДАКА",
+                desc: "Сверху доносится голос. Он зовёт тебя по имени. Не отвечай. Просто слушай.",
+                visual: "voice"
+            },
+            {
+                name: "ИСПЫТАНИЕ 7: ОТРАЖЕНИЕ В МОНИТОРЕ",
+                desc: "Ты видишь своё отражение в экране. Оно улыбается. Ты не улыбаешься. Кто из вас настоящий?",
+                visual: "reflection"
+            },
+            {
+                name: "ИСПЫТАНИЕ 8: ПОСЛЕДНИЙ ВОПРОС",
+                desc: "Всего один вопрос. 'Кто ты?' Ответь честно. Только честно.",
+                visual: "question"
+            },
+            {
+                name: "ИСПЫТАНИЕ 9: ВСТРЕЧА",
+                desc: "Он здесь. Мальчик с чердака. Он смотрит на тебя. Просто смотрит. Это последнее испытание.",
+                visual: "meeting"
+            }
+        ];
+        
+        // ==================== ФУНКЦИИ ====================
+        function updateTrial() {
+            const trial = trials[currentTrial - 1];
+            document.getElementById('trialName').innerText = trial.name;
+            document.getElementById('trialDesc').innerText = trial.desc;
+            document.getElementById('trialCounter').innerText = `${currentTrial} / 9`;
+            
+            // Прогресс
+            const percent = (passedTrials / totalTrials) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressText').innerText = `${passedTrials} / 9`;
+            
+            // Визуализация
+            const visualDiv = document.getElementById('trialVisual');
+            visualDiv.innerHTML = '';
+            
+            switch(trial.visual) {
+                case 'eyes':
+                    visualDiv.innerHTML = '<div class="eyes-container">' +
+                        '<div class="eye"></div><div class="eye"></div><div class="eye"></div>' +
+                        '<div class="eye"></div><div class="eye"></div><div class="eye"></div>' +
+                        '</div>';
+                    break;
+                case 'whisper':
+                    visualDiv.innerHTML = '<div class="pulse-text">👻</div>';
+                    break;
+                case 'scan':
+                    visualDiv.innerHTML = '<div class="scan-effect"></div>';
+                    break;
+                case 'shadows':
+                    visualDiv.innerHTML = '<div style="display: flex; gap: 20px;">' +
+                        '⬤ ⬤ ⬤ ⬤ ⬤ ⬤</div>';
+                    break;
+                case 'lamp':
+                    visualDiv.innerHTML = '<div style="width: 100px; height: 100px; background: radial-gradient(circle, #7ac7ff, transparent); border-radius: 50%; animation: bluePulse 1s infinite;"></div>';
+                    break;
+                case 'voice':
+                    visualDiv.innerHTML = '<div class="pulse-text">🔊 ... 🔊</div>';
+                    break;
+                case 'reflection':
+                    visualDiv.innerHTML = '<div style="font-size: 48px;">🪞</div>';
+                    break;
+                case 'question':
+                    visualDiv.innerHTML = '<div style="font-size: 36px;">?</div>';
+                    break;
+                case 'meeting':
+                    visualDiv.innerHTML = '<div style="font-size: 64px; animation: pulse 2s infinite;">👤</div>';
+                    break;
+            }
+            
+            // Звуки для каждого испытания
+            if (currentTrial === 1 && sounds.knock) {
+                try { sounds.knock.play(); } catch(e) {}
+            }
+            if (currentTrial === 2 && sounds.whisper) {
+                try { sounds.whisper.play(); } catch(e) {}
+            }
+            if (currentTrial === 6 && sounds.creak) {
+                try { sounds.creak.play(); } catch(e) {}
+            }
+            if (currentTrial === 9 && sounds.noise) {
+                try { sounds.noise.play(); } catch(e) {}
+            }
+            
+            // Сообщение
+            document.getElementById('systemMsg').innerHTML = `⚡ ИСПЫТАНИЕ ${currentTrial}/9. ВЫБЕРИ СВОЙ ПУТЬ.`;
+        }
+        
+        function completeTrial(success) {
+            if (!gameActive) return;
+            
+            if (success) {
+                passedTrials++;
+                document.getElementById('systemMsg').innerHTML = `✅ ИСПЫТАНИЕ ${currentTrial} ПРОЙДЕНО`;
+                if (sounds.knock) {
+                    try { sounds.knock.play(); } catch(e) {}
+                }
+            } else {
+                failedTrials++;
+                document.getElementById('systemMsg').innerHTML = `❌ ИСПЫТАНИЕ ${currentTrial} ПРОВАЛЕНО`;
+                if (sounds.noise) {
+                    try { sounds.noise.play(); } catch(e) {}
+                }
+            }
+            
+            // Переход к следующему
+            if (currentTrial < totalTrials) {
+                currentTrial++;
+                updateTrial();
+            } else {
+                // Финальная сцена
+                finalScene();
+            }
+        }
+        
+        function finalScene() {
+            gameActive = false;
+            
+            // Скрываем кнопки
+            document.getElementById('actionButtons').style.display = 'none';
+            
+            // Определяем концовку
+            let ending = '';
+            let endingColor = '';
+            let endingMessage = '';
+            
+            if (passedTrials === 9) {
+                // Идеальная концовка
+                ending = 'ПОБЕДА';
+                endingColor = '#7ac7ff';
+                endingMessage = '9/9 ИСПЫТАНИЙ ПРОЙДЕНО. СВОБОДА ДАНА. ТЫ ВЫХОДИШЬ ИЗ КОМНАТЫ. НО ЗНАЕШЬ, ЧТО ОН ВСЕГДА РЯДОМ.';
+                
+                document.querySelector('.lamp-red').style.animation = 'none';
+                document.querySelector('.lamp-blue').style.animation = 'bluePulse 1s infinite alternate';
+                
+                if (sounds.whisper) {
+                    setTimeout(() => {
+                        try { sounds.whisper.play(); } catch(e) {}
+                    }, 2000);
+                }
+                
+            } else if (passedTrials >= 6) {
+                // Средняя концовка
+                ending = 'B3N_EXE ВЗЯЛ ТЕБЯ';
+                endingColor = '#ff6b6b';
+                endingMessage = `${passedTrials}/9 ИСПЫТАНИЙ. ТЫ ПОЧТИ ДОШЁЛ. НО ОСТАЛСЯ ЗДЕСЬ. НАВСЕГДА.`;
+                
+                // Эффект скримера (без страшного, просто вспышка)
+                document.body.style.background = '#ff0000';
+                setTimeout(() => {
+                    document.body.style.background = '';
+                }, 200);
+                
+                if (sounds.noise) {
+                    try { sounds.noise.play(); } catch(e) {}
+                }
+                
+            } else {
+                // Плохая концовка
+                ending = 'ТЫ МОЙ ИГРОК НАВСЕГДА';
+                endingColor = '#404060';
+                endingMessage = `${passedTrials}/9 ИСПЫТАНИЙ. ТЫ ОСТАЁШЬСЯ ЗДЕСЬ. С НИМ. НАВСЕГДА.`;
+                
+                document.querySelector('.lamp-purple').style.animation = 'purplePulse 0.5s infinite alternate';
+                
+                if (sounds.whisper) {
+                    try { sounds.whisper.play(); } catch(e) {}
+                }
+            }
+            
+            // Отображаем финал
+            document.getElementById('trialName').innerText = ending;
+            document.getElementById('trialDesc').innerHTML = endingMessage + '<br><br>🎮 ИГРА ЗАВЕРШЕНА';
+            document.getElementById('trialName').style.color = endingColor;
+            
+            // Прогресс финальный
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('progressText').innerText = `${passedTrials} / 9`;
+            
+            document.getElementById('systemMsg').innerHTML = `⚡ ФИНАЛ: ${ending}`;
+            
+            // Кнопка рестарта
+            const restartBtn = document.createElement('button');
+            restartBtn.className = 'action-btn';
+            restartBtn.innerText = '◄ НАЧАТЬ СНАЧАЛА';
+            restartBtn.onclick = function() {
+                window.location.href = 'chapter1.html';
+            };
+            document.getElementById('actionButtons').appendChild(restartBtn);
+        }
+        
+        function goBack() {
+            if (confirm('Вернуться в меню?')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Управление с клавиатуры
+        document.body.onkeydown = function(e) {
+            if (e.keyCode === 27) { // ESC
+                goBack();
+            } else if (e.keyCode === 32) { // пробел
+                e.preventDefault();
+                if (gameActive) {
+                    completeTrial(true);
+                }
+            } else if (e.keyCode === 49) { // 1
+                e.preventDefault();
+                if (gameActive) {
+                    completeTrial(true);
+                }
+            } else if (e.keyCode === 48) { // 0
+                e.preventDefault();
+                if (gameActive) {
+                    completeTrial(false);
+                }
+            }
+        };
+        
+        // Старт
+        window.onload = function() {
+            updateTrial();
+        };
+    </script>
+</body>
+</html>

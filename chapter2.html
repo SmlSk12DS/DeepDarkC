@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepDark — Глава 2: SCP-090-RU</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #03050a;
+            color: #aaccff;
+            font-family: 'Inter', 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Глубокий космос */
+        .background {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 40% 40%, #0a1a2a, #03050a 70%);
+            animation: slowDrift 60s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+        
+        /* Звёзды */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 15px 60px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 72px 430px, #aaf, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 850px 220px, #8cf, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 230px 780px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 950px 550px, #6af, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 1000px 1000px;
+            opacity: 0.6;
+            animation: twinkle 4s infinite alternate;
+            z-index: 1;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.4; }
+            100% { opacity: 0.8; }
+        }
+        
+        /* Красная лампа (SCP стиль) */
+        .red-lamp {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle at top left, rgba(200, 50, 50, 0.2), transparent 70%);
+            filter: blur(60px);
+            animation: redPulse 4s infinite alternate ease-in-out;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        @keyframes redPulse {
+            0% { opacity: 0.1; transform: scale(0.9); }
+            100% { opacity: 0.4; transform: scale(1.3); }
+        }
+        
+        /* Синяя лампа (как в прошлых главах) */
+        .blue-lamp {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle at bottom right, rgba(60, 160, 255, 0.2), transparent 70%);
+            filter: blur(60px);
+            animation: bluePulse 5s infinite alternate;
+            z-index: 3;
+        }
+        
+        @keyframes bluePulse {
+            0% { opacity: 0.1; }
+            100% { opacity: 0.3; }
+        }
+        
+        /* Эффект старого кино */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.7) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.03) 0px, rgba(255, 100, 100, 0.02) 1px, transparent 2px);
+            z-index: 16;
+            pointer-events: none;
+            animation: scan 10s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+        
+        /* Основной контейнер — база данных */
+        .game-container {
+            position: relative;
+            z-index: 20;
+            width: 90%;
+            max-width: 800px;
+            background: rgba(5, 10, 20, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(200, 80, 80, 0.3);
+            box-shadow: 0 0 50px rgba(200, 50, 50, 0.2), inset 0 0 30px rgba(200, 50, 50, 0.1);
+            border-radius: 12px;
+            padding: 40px;
+            animation: appear 1s ease-out;
+        }
+        
+        @keyframes appear {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Шапка — гриф секретности */
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(200, 80, 80, 0.5);
+            font-size: 14px;
+            letter-spacing: 3px;
+        }
+        
+        .chapter-title {
+            font-size: 28px;
+            color: #ffa07a;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            text-shadow: 0 0 15px #ff6b6b;
+        }
+        
+        .security-level {
+            background: rgba(100, 20, 20, 0.6);
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid #ff6b6b;
+            color: #ffa07a;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        /* Документ SCP */
+        .scp-document {
+            background: rgba(10, 5, 10, 0.5);
+            border: 1px solid #6a2a2a;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .scp-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px dashed #6a2a2a;
+            padding-bottom: 15px;
+        }
+        
+        .scp-number {
+            font-size: 42px;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px #ff0000;
+            font-weight: 300;
+            letter-spacing: 4px;
+        }
+        
+        .scp-class {
+            background: #330000;
+            color: #ffa07a;
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid #ff6b6b;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .scp-field {
+            margin: 20px 0;
+        }
+        
+        .field-label {
+            color: #ffa07a;
+            font-size: 16px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            border-left: 3px solid #ff6b6b;
+            padding-left: 10px;
+        }
+        
+        .field-value {
+            color: #d0b0b0;
+            font-size: 18px;
+            line-height: 1.6;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .warning {
+            background: rgba(100, 20, 20, 0.3);
+            border: 1px solid #ff6b6b;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            color: #ffb6b6;
+            text-align: center;
+            font-size: 18px;
+            animation: warningGlow 2s infinite alternate;
+        }
+        
+        @keyframes warningGlow {
+            0% { box-shadow: 0 0 10px rgba(255, 100, 100, 0.3); }
+            100% { box-shadow: 0 0 30px rgba(255, 100, 100, 0.6); }
+        }
+        
+        /* Кнопка действия */
+        .action-area {
+            text-align: center;
+            margin: 30px 0 20px;
+        }
+        
+        .action-btn {
+            background: transparent;
+            border: 2px solid #ff6b6b;
+            color: #ffa07a;
+            padding: 18px 40px;
+            font-size: 24px;
+            font-family: 'Inter', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 50px;
+            letter-spacing: 6px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 100, 100, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(255, 100, 100, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 100, 100, 0.3); }
+        }
+        
+        .action-btn:hover {
+            background: #ff6b6b;
+            color: black;
+            box-shadow: 0 0 60px #ff6b6b;
+        }
+        
+        /* Системное сообщение */
+        .system-message {
+            margin-top: 25px;
+            padding: 15px 20px;
+            background: rgba(40, 10, 10, 0.5);
+            border-left: 4px solid #ff6b6b;
+            font-size: 15px;
+            color: #ffb6b6;
+            letter-spacing: 1px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        /* Кнопка назад */
+        .back-button {
+            margin-top: 25px;
+            text-align: center;
+        }
+        
+        .back-btn {
+            background: transparent;
+            border: 1px solid #6a2a2a;
+            color: #a06a6a;
+            padding: 10px 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 3px;
+            border-radius: 40px;
+        }
+        
+        .back-btn:hover {
+            border-color: #ff6b6b;
+            color: #ffa07a;
+            box-shadow: 0 0 20px rgba(255, 100, 100, 0.3);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Фоны -->
+    <div class="background"></div>
+    <div class="stars"></div>
+    <div class="red-lamp"></div>
+    <div class="blue-lamp"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+    
+    <!-- Глава 2 -->
+    <div class="game-container">
+        <div class="chapter-header">
+            <div class="chapter-title">◈ ГЛАВА 2: SCP-090-RU ◈</div>
+            <div class="security-level">УРОВЕНЬ 3</div>
+        </div>
+        
+        <!-- Документ SCP -->
+        <div class="scp-document" id="scpDoc">
+            <div class="scp-header">
+                <div class="scp-number">SCP-090-RU</div>
+                <div class="scp-class">Кетер</div>
+            </div>
+            
+            <div class="scp-field">
+                <div class="field-label">ОПИСАНИЕ:</div>
+                <div class="field-value" id="description">
+                    Объект, известный как "Полуночный человек".<br>
+                    Визуально напоминает подростка 10-12 лет.<br>
+                    Имеет шесть глаз, расположенных асимметрично.<br>
+                    Не проявляет агрессии. Ищет контакт через игры.
+                </div>
+            </div>
+            
+            <div class="scp-field">
+                <div class="field-label">МЕСТОПОЛОЖЕНИЕ:</div>
+                <div class="field-value" id="location">
+                    Саратовская область, город Балаково.<br>
+                    Квартира 47, третий этаж.<br>
+                    Чердачное помещение над квартирой.
+                </div>
+            </div>
+            
+            <div class="scp-field">
+                <div class="field-label">ОСОБЫЕ УСЛОВИЯ:</div>
+                <div class="field-value" id="conditions">
+                    Объект проявляет активность в 23:47.<br>
+                    Инициирует контакт через стук в потолок.<br>
+                    Не требует содержания под стражей.<br>
+                    Жертв нет. Есть только те, кто ответил на стук.
+                </div>
+            </div>
+            
+            <div class="warning" id="warning">
+                ⚠️ ОБНАРУЖЕНА АКТИВНОСТЬ В ВАШЕЙ КВАРТИРЕ ⚠️
+            </div>
+        </div>
+        
+        <!-- Динамический текст -->
+        <div class="system-message" id="systemMsg">
+            ⚡ ДОСТУП К БАЗЕ ДАННЫХ: РАЗРЕШЁН
+        </div>
+        
+        <!-- Кнопка действия -->
+        <div class="action-area">
+            <button class="action-btn" id="actionBtn" onclick="nextStage()">ПРОДОЛЖИТЬ</button>
+        </div>
+        
+        <!-- Кнопка назад -->
+        <div class="back-button">
+            <button class="back-btn" onclick="goBack()">◄ НАЗАД</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ЗВУКИ ====================
+        const sounds = {
+            fan: new Audio('fan.mp3'),
+            knock: new Audio('knock.mp3'),
+            whisper: new Audio('whisper.mp3'),
+            creak: new Audio('creak.mp3'),
+            noise: new Audio('noise.mp3')
+        };
+        
+        // Настройка фонового звука
+        if (sounds.fan) {
+            sounds.fan.loop = true;
+            sounds.fan.volume = 0.15;
+            try { sounds.fan.play(); } catch(e) {}
+        }
+        
+        // ==================== СЦЕНАРИЙ ====================
+        let stage = 0; // 0: начало, 1: данные обновляются, 2: финал
+        
+        function nextStage() {
+            // Звук нажатия
+            if (sounds.knock) {
+                try { sounds.knock.play(); } catch(e) {}
+            }
+            
+            if (stage === 0) {
+                // Этап 1: Данные обновляются
+                stage = 1;
+                
+                document.getElementById('description').innerHTML = 
+                    'Объект, известный как "Полуночный человек".<br>' +
+                    'Визуально напоминает подростка 10-12 лет.<br>' +
+                    'Имеет шесть глаз, расположенных асимметрично.<br>' +
+                    '<span style="color: #ffa07a;">Обнаружено сходство с жильцом квартиры 47.</span>';
+                
+                document.getElementById('location').innerHTML = 
+                    'Саратовская область, город Балаково.<br>' +
+                    'Квартира 47, третий этаж.<br>' +
+                    '<span style="color: #ffa07a;">Вы находитесь здесь.</span>';
+                
+                document.getElementById('conditions').innerHTML = 
+                    'Объект проявляет активность в 23:47.<br>' +
+                    'Инициировал контакт с вами.<br>' +
+                    '<span style="color: #ffa07a;">Игра продолжается.</span>';
+                
+                document.getElementById('warning').innerHTML = 
+                    '⚠️ ОБЪЕКТ ЗНАЕТ, ЧТО ВЫ ЧИТАЕТЕ ЭТО ⚠️';
+                
+                document.getElementById('systemMsg').innerHTML = 
+                    '⚡ ДАННЫЕ ОБНОВЛЕНЫ. ОН НАБЛЮДАЕТ.';
+                
+                document.getElementById('actionBtn').innerHTML = 'ДАЛЬШЕ';
+                
+                // Звук шёпота
+                if (sounds.whisper) {
+                    setTimeout(() => {
+                        try { sounds.whisper.play(); } catch(e) {}
+                    }, 1000);
+                }
+                
+            } else if (stage === 1) {
+                // Этап 2: Финальный
+                stage = 2;
+                
+                document.getElementById('description').innerHTML = 
+                    'Объект не причиняет вреда.<br>' +
+                    'Он просто хочет, чтобы с ним играли.<br>' +
+                    '<span style="color: #ffa07a;">Он ждал 20 лет.</span>';
+                
+                document.getElementById('location').innerHTML = 
+                    'Он всегда был рядом.<br>' +
+                    'В стенах. В потолке. В тишине.<br>' +
+                    '<span style="color: #ffa07a;">Теперь он в твоём экране.</span>';
+                
+                document.getElementById('conditions').innerHTML = 
+                    'Условия содержания: не требуется.<br>' +
+                    'Объект свободен.<br>' +
+                    '<span style="color: #ffa07a;">Как и ты.</span>';
+                
+                document.getElementById('warning').innerHTML = 
+                    '✨ ОН НЕ ЗЛО. ОН ПРОСТО РЯДОМ. ✨';
+                
+                document.getElementById('systemMsg').innerHTML = 
+                    '⚡ ГЛАВА 2 ЗАВЕРШЕНА. ТЫ ГОТОВ К ГЛАВЕ 3?';
+                
+                document.getElementById('actionBtn').innerHTML = 'В ГЛАВУ 3';
+                
+                // Звук помех
+                if (sounds.noise) {
+                    try { sounds.noise.play(); } catch(e) {}
+                }
+                
+            } else if (stage === 2) {
+                // Переход на главу 3
+                window.location.href = 'chapter3.html';
+            }
+        }
+        
+        function goBack() {
+            if (confirm('Вернуться в меню?')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Управление с клавиатуры
+        document.body.onkeydown = function(e) {
+            if (e.keyCode === 32) { // пробел
+                e.preventDefault();
+                nextStage();
+            } else if (e.keyCode === 27) { // ESC
+                goBack();
+            }
+        };
+        
+        // Небольшой звуковой акцент при загрузке
+        window.onload = function() {
+            setTimeout(() => {
+                if (sounds.creak) {
+                    try { sounds.creak.play(); } catch(e) {}
+                }
+            }, 2000);
+        };
+    </script>
+</body>
+</html>

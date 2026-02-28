@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepDark — Глава 1: Акинатор</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #03050a;
+            color: #aaccff;
+            font-family: 'Inter', 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Глубокий космос */
+        .background {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 40% 40%, #0a1a2a, #03050a 70%);
+            animation: slowDrift 60s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+        
+        /* Звёзды */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 15px 60px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 72px 430px, #aaf, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 850px 220px, #8cf, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 230px 780px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 950px 550px, #6af, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 1000px 1000px;
+            opacity: 0.6;
+            animation: twinkle 4s infinite alternate;
+            z-index: 1;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.4; }
+            100% { opacity: 0.8; }
+        }
+        
+        /* Синяя лампа */
+        .lamp {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle at bottom right, rgba(60, 160, 255, 0.3), transparent 70%);
+            filter: blur(60px);
+            animation: lampPulse 3s infinite alternate ease-in-out;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        @keyframes lampPulse {
+            0% { opacity: 0.2; transform: scale(0.9); }
+            100% { opacity: 0.6; transform: scale(1.2); }
+        }
+        
+        /* Эффект плёнки */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.02) 0px, rgba(100, 180, 255, 0.02) 1px, transparent 2px);
+            z-index: 16;
+            pointer-events: none;
+            animation: scan 10s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+        
+        /* Основной контейнер */
+        .game-container {
+            position: relative;
+            z-index: 20;
+            width: 90%;
+            max-width: 800px;
+            background: rgba(5, 10, 20, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            box-shadow: 0 0 50px rgba(0, 100, 200, 0.3), inset 0 0 30px rgba(70, 130, 255, 0.1);
+            border-radius: 12px;
+            padding: 40px;
+            animation: appear 1s ease-out;
+        }
+        
+        @keyframes appear {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Шапка */
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(100, 180, 255, 0.3);
+            font-size: 14px;
+            letter-spacing: 3px;
+            color: #7a9fcf;
+        }
+        
+        .chapter-title {
+            font-size: 28px;
+            color: #7ac7ff;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            text-shadow: 0 0 15px #7ac7ff;
+        }
+        
+        .question-counter {
+            background: rgba(0, 20, 40, 0.6);
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            font-size: 16px;
+        }
+        
+        /* Терминал */
+        .terminal {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #2a4b6e;
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 220px;
+            position: relative;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+        }
+        
+        .terminal::before {
+            content: ">";
+            position: absolute;
+            left: 15px;
+            top: 30px;
+            color: #7ac7ff;
+            font-size: 24px;
+            opacity: 0.5;
+        }
+        
+        .question-text {
+            font-size: 28px;
+            margin-left: 30px;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            text-shadow: 0 0 10px rgba(122, 199, 255, 0.3);
+            min-height: 100px;
+            word-break: break-word;
+        }
+        
+        .question-sub {
+            color: #6a8fb0;
+            font-size: 18px;
+            margin-left: 30px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        
+        /* Кнопки ответов */
+        .answers {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .answer-btn {
+            flex: 1;
+            max-width: 180px;
+            padding: 20px 0;
+            background: rgba(10, 20, 35, 0.8);
+            border: 2px solid #3a6ea5;
+            color: #aac9ff;
+            font-size: 48px;
+            font-family: 'Inter', monospace;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .answer-btn:hover {
+            background: #1a3f66;
+            border-color: #8ccbff;
+            color: white;
+            box-shadow: 0 0 40px #3a6ea5;
+            transform: scale(1.1);
+        }
+        
+        .answer-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .answer-btn.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        /* Прогресс */
+        .progress-container {
+            margin-top: 30px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #6a8fb0;
+            letter-spacing: 2px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(0, 20, 40, 0.6);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3a6ea5, #7ac7ff);
+            box-shadow: 0 0 20px #7ac7ff;
+            transition: width 0.3s ease;
+        }
+        
+        /* Системные сообщения */
+        .system-message {
+            margin-top: 25px;
+            padding: 15px 20px;
+            background: rgba(0, 20, 40, 0.5);
+            border-left: 4px solid #7ac7ff;
+            font-size: 15px;
+            color: #b0d4ff;
+            letter-spacing: 1px;
+            border-radius: 0 8px 8px 0;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            0% { border-left-color: #3a6ea5; }
+            100% { border-left-color: #7ac7ff; }
+        }
+        
+        /* Кнопка назад */
+        .back-button {
+            margin-top: 25px;
+            text-align: center;
+        }
+        
+        .back-btn {
+            background: transparent;
+            border: 1px solid #3a6ea5;
+            color: #6a8fb0;
+            padding: 10px 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 3px;
+            border-radius: 40px;
+        }
+        
+        .back-btn:hover {
+            border-color: #7ac7ff;
+            color: #7ac7ff;
+            box-shadow: 0 0 20px rgba(122, 199, 255, 0.3);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Фоны -->
+    <div class="background"></div>
+    <div class="stars"></div>
+    <div class="lamp"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+    
+    <!-- Глава 1 -->
+    <div class="game-container">
+        <div class="chapter-header">
+            <div class="chapter-title">◈ ГЛАВА 1: АКИНАТОР ◈</div>
+            <div class="question-counter" id="counter">1 / 90</div>
+        </div>
+        
+        <!-- Терминал с вопросом -->
+        <div class="terminal">
+            <div class="question-text" id="question">Ты когда-нибудь чувствовал, что за твоей спиной кто-то стоит?</div>
+            <div class="question-sub" id="sub">[1 — да / 0 — нет]</div>
+            
+            <div class="answers">
+                <button class="answer-btn" id="btn1" onclick="answer(1)">1</button>
+                <button class="answer-btn" id="btn0" onclick="answer(0)">0</button>
+            </div>
+        </div>
+        
+        <!-- Прогресс -->
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>ПРОГРЕСС</span>
+                <span id="progress-percent">1%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 1%;"></div>
+            </div>
+        </div>
+        
+        <!-- Системное сообщение -->
+        <div class="system-message" id="systemMsg">
+            ⚡ СИСТЕМА: ОПРОС ЗАПУЩЕН. ОТВЕЧАЙ ЧЕСТНО.
+        </div>
+        
+        <!-- Кнопка назад (в меню, если нужно) -->
+        <div class="back-button">
+            <button class="back-btn" onclick="goBack()">◄ НАЗАД</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ЗВУКИ ====================
+        const sounds = {
+            fan: new Audio('fan.mp3'),
+            knock: new Audio('knock.mp3'),
+            whisper: new Audio('whisper.mp3'),
+            creak: new Audio('creak.mp3'),
+            noise: new Audio('noise.mp3')
+        };
+        
+        // Настройка фонового звука
+        if (sounds.fan) {
+            sounds.fan.loop = true;
+            sounds.fan.volume = 0.15;
+            // Пробуем запустить (если файл есть)
+            try { sounds.fan.play(); } catch(e) { console.log('fan.mp3 не найден'); }
+        }
+        
+        // ==================== ИГРОВЫЕ ПЕРЕМЕННЫЕ ====================
+        let currentQuestion = 1;
+        const totalQuestions = 90;
+        
+        // Массив вопросов (20 уникальных + повторения до 90)
+        const questions = [
+            "Ты когда-нибудь чувствовал, что за твоей спиной кто-то стоит?",
+            "Ты думаешь, это человек?",
+            "Это тот, кто живёт над твоей квартирой?",
+            "Ты слышал шаги на чердаке?",
+            "Ты веришь, что в этом доме живёт кто-то кроме людей?",
+            "Ты боишься темноты?",
+            "Ты когда-нибудь просыпался ночью от стука?",
+            "Ты смотрел в потолок перед сном?",
+            "Ты чувствуешь сейчас чьё-то присутствие?",
+            "Ты хочешь узнать правду?",
+            "Ты готов закрыть глаза?",
+            "Ты веришь, что тот, кто на чердаке — добрый?",
+            "Ты когда-нибудь видел тени, которых не должно быть?",
+            "Ты слышал шёпот из пустой комнаты?",
+            "Ты чувствуешь холод от стены?",
+            "Ты замечал, что вещи иногда меняют место?",
+            "Ты думаешь, это игра?",
+            "Ты хочешь продолжить?",
+            "Ты боишься ответить 'да'?",
+            "Ты боишься ответить 'нет'?",
+            "Ты когда-нибудь разговаривал с пустотой?",
+            "Пустота тебе отвечала?",
+            "Ты слышишь этот голос сейчас?",
+            "Ты один в этой комнате?",
+            "Уверен?",
+            "Посмотри налево. Там кто-то есть?",
+            "Посмотри направо. Видишь?",
+            "А теперь посмотри в угол. Та самая лампа... она мигает?",
+            "Ты замечал, что её свет становится ярче, когда ты отвечаешь?",
+            "Ты хочешь, чтобы я остановился?",
+            "Слишком поздно?",
+            "Ты чувствуешь, как воздух становится холоднее?",
+            "Твои пальцы немеют?",
+            "Ты всё ещё контролируешь свои руки?",
+            "Кто сейчас нажимает клавиши?",
+            "Ты или я?",
+            "Мы уже говорили об этом?",
+            "Сколько вопросов было до этого?",
+            "Ты считал?",
+            "Я считал. 39.",
+            "Ты веришь числам?",
+            "А веришь тишине?",
+            "Что ты слышишь прямо сейчас?",
+            "Кроме моего голоса?",
+            "Там, в углу... шорох?",
+            "Это ветер?",
+            "Или кто-то дышит?",
+            "Ты хочешь обернуться?",
+            "Не надо.",
+            "Я здесь, в экране.",
+            "А тот, сзади... он просто смотрит.",
+            "Он давно там стоит.",
+            "С первой минуты игры.",
+            "Ты не замечал?",
+            "Интересно, сколько у него глаз?",
+            "Ты видишь отражение в мониторе?",
+            "Присмотрись.",
+            "Там, за твоим плечом...",
+            "Шесть огней?",
+            "Или тебе кажется?",
+            "Продолжим.",
+            "Ты веришь в сны?",
+            "А в то, что сны могут видеть тебя?",
+            "Ты когда-нибудь просыпался и чувствовал, что комната изменилась?",
+            "Вещи не на своих местах?",
+            "Это был ты?",
+            "Или кто-то другой?",
+            "Кто живёт в твоём доме, пока ты спишь?",
+            "Ты слышал историю про 47 квартиру?",
+            "Это ведь ты.",
+            "А знаешь, кто жил до тебя?",
+            "Мальчик. Лет десять.",
+            "Он тоже играл в эту игру.",
+            "Он тоже отвечал на вопросы.",
+            "А потом исчез.",
+            "Или не исчез?",
+            "Может, он просто перестал просыпаться?",
+            "Тебе не страшно?",
+            "Зря.",
+            "Потому что следующий вопрос — последний.",
+            "Ты готов?",
+            "Ты действительно думал, что вопросов 90?",
+            "Их всегда 99.",
+            "Просто никто не доходит до конца.",
+            "А ты дошёл.",
+            "Молодец.",
+            "Теперь закрой глаза."
+        ];
+        
+        // Добиваем до 90 если вдруг меньше
+        while(questions.length < 90) {
+            questions.push(questions[questions.length % 20]);
+        }
+        
+        // ==================== ФУНКЦИИ ====================
+        function updateDisplay() {
+            document.getElementById('question').innerText = questions[currentQuestion - 1];
+            document.getElementById('counter').innerText = currentQuestion + ' / 90';
+            const percent = Math.floor((currentQuestion / totalQuestions) * 100);
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-percent').innerText = percent + '%';
+        }
+        
+        function answer(value) {
+            // Звук нажатия
+            if (sounds.knock) {
+                try { sounds.knock.play(); } catch(e) {}
+            }
+            
+            // Мигание лампы
+            document.querySelector('.lamp').style.animation = 'none';
+            setTimeout(() => {
+                document.querySelector('.lamp').style.animation = 'lampPulse 3s infinite alternate ease-in-out';
+            }, 100);
+            
+            // Меняем сообщение системы
+            const msg = document.getElementById('systemMsg');
+            if (value === 1) {
+                msg.innerHTML = '⚡ ТЫ ВЫБРАЛ: ДА. ЛАМПА МИГНУЛА ЯРЧЕ.';
+            } else {
+                msg.innerHTML = '⚡ ТЫ ВЫБРАЛ: НЕТ. ТИШИНА СТАЛА ГЛУБЖЕ.';
+            }
+            
+            // Переход к следующему вопросу
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                updateDisplay();
+            }
+            
+            // Финальный вопрос
+            if (currentQuestion === totalQuestions) {
+                document.getElementById('question').innerText = questions[89];
+                document.getElementById('sub').innerHTML = '[ЭТО ПОСЛЕДНИЙ ВОПРОС]';
+            }
+            
+            // После 90-го вопроса — финал
+            if (currentQuestion > totalQuestions) {
+                finalScene();
+            }
+            
+            // Спецэффекты на некоторых вопросах
+            if (currentQuestion === 45 && sounds.whisper) {
+                try { sounds.whisper.play(); } catch(e) {}
+                msg.innerHTML = '👻 ТЫ СЛЫШИШЬ ШЁПОТ? ОН ЗОВЁТ ТЕБЯ.';
+            }
+            
+            if (currentQuestion === 67 && sounds.creak) {
+                try { sounds.creak.play(); } catch(e) {}
+                msg.innerHTML = '🚪 ДВЕРЦА ЧЕРДАКА СКРИПНУЛА... КТО-ТО ВЫШЕЛ?';
+            }
+            
+            if (currentQuestion === 88 && sounds.noise) {
+                try { sounds.noise.play(); } catch(e) {}
+                msg.innerHTML = '📻 ПОМЕХИ. РАДИО ЛОВИТ ЧУЖОЙ ГОЛОС.';
+            }
+        }
+        
+        function finalScene() {
+            // Отключаем кнопки
+            document.getElementById('btn1').classList.add('disabled');
+            document.getElementById('btn0').classList.add('disabled');
+            
+            // Финальный текст
+            document.getElementById('question').innerHTML = 'СОВПАДЕНИЕ: 99.9%';
+            document.getElementById('sub').innerHTML = 'ТЫ ЗАКРОЕШЬ ГЛАЗА ЧЕРЕЗ 3 СЕКУНДЫ...';
+            
+            // Звуки финала
+            if (sounds.noise) {
+                try { sounds.noise.play(); } catch(e) {}
+            }
+            
+            if (sounds.whisper) {
+                setTimeout(() => {
+                    try { sounds.whisper.play(); } catch(e) {}
+                }, 2000);
+            }
+            
+            // Обратный отсчёт
+            let count = 3;
+            const interval = setInterval(() => {
+                document.getElementById('sub').innerHTML = `ОСТАЛОСЬ: ${count}...`;
+                count--;
+                if (count < 0) {
+                    clearInterval(interval);
+                    // Финальное сообщение
+                    document.getElementById('question').innerHTML = 'НЕ БОЙСЯ. ПРОСТО ПОСМОТРИМ ДРУГ НА ДРУГА.';
+                    document.getElementById('sub').innerHTML = 'БЕЗ СЛОВ. ТИШИНА.';
+                    
+                    // Финальный звук
+                    if (sounds.whisper) {
+                        try { sounds.whisper.play(); } catch(e) {}
+                    }
+                }
+            }, 1000);
+        }
+        setTimeout(() => {
+    window.location.href = 'chapter2.html';
+}, 4000);
+        
+        function goBack() {
+            // Возврат в меню (если нужно)
+            if (confirm('Вернуться в меню?')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Управление с клавиатуры (1 и 0)
+        document.body.onkeydown = function(e) {
+            if (e.key === '1') {
+                e.preventDefault();
+                answer(1);
+            } else if (e.key === '0') {
+                e.preventDefault();
+                answer(0);
+            } else if (e.keyCode === 27) { // ESC
+                goBack();
+            } else if (e.keyCode === 32) { // пробел
+                e.preventDefault();
+                // Ничего не делаем, просто игнорируем
+            }
+        };
+        
+        // Инициализация
+        updateDisplay();
+        
+        // Небольшой сюрприз при загрузке
+        window.onload = function() {
+            setTimeout(() => {
+                if (sounds.whisper && currentQuestion === 1) {
+                    try { sounds.whisper.play(); } catch(e) {}
+                }
+            }, 2000);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepDark — Глава 0: VK_ПРИЗЫВ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #03050a;
+            color: #aaccff;
+            font-family: 'Inter', 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Фон как в меню */
+        .background {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 40% 40%, #0a1a2a, #03050a 70%);
+            animation: slowDrift 60s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+        
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 15px 60px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 72px 430px, #aaf, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 850px 220px, #8cf, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 1000px 1000px;
+            opacity: 0.5;
+            animation: twinkle 4s infinite alternate;
+            z-index: 1;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.4; }
+            100% { opacity: 0.8; }
+        }
+        
+        /* Синяя лампа — пульсирует сильнее в этой главе */
+        .lamp {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle at bottom right, rgba(60, 160, 255, 0.4), transparent 70%);
+            filter: blur(70px);
+            animation: lampIntense 2s infinite alternate ease-in-out;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        @keyframes lampIntense {
+            0% { opacity: 0.2; transform: scale(0.9); }
+            100% { opacity: 0.8; transform: scale(1.3); }
+        }
+        
+        /* Вторая лампа */
+        .lamp2 {
+            position: absolute;
+            top: 20%;
+            left: 10%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(30, 100, 200, 0.2), transparent 70%);
+            filter: blur(40px);
+            animation: lampPulse2 5s infinite alternate;
+            z-index: 3;
+        }
+        
+        @keyframes lampPulse2 {
+            0% { opacity: 0.1; }
+            100% { opacity: 0.3; }
+        }
+        
+        /* Эффекты старого кино */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.03) 0px, rgba(100, 180, 255, 0.03) 1px, transparent 2px);
+            z-index: 16;
+            pointer-events: none;
+            animation: scan 10s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+        
+        /* Основное окно — стиль ВК/сообщения */
+        .game-container {
+            position: relative;
+            z-index: 20;
+            width: 90%;
+            max-width: 700px;
+            background: rgba(5, 10, 20, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            box-shadow: 0 0 60px rgba(0, 100, 200, 0.4), inset 0 0 30px rgba(70, 130, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            animation: appear 1s ease-out;
+        }
+        
+        @keyframes appear {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Шапка главы */
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(100, 180, 255, 0.3);
+            font-size: 14px;
+            letter-spacing: 3px;
+            color: #7a9fcf;
+        }
+        
+        .chapter-title {
+            font-size: 28px;
+            color: #7ac7ff;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            text-shadow: 0 0 15px #7ac7ff;
+        }
+        
+        .time {
+            background: rgba(0, 20, 40, 0.6);
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            font-family: monospace;
+            font-size: 18px;
+        }
+        
+        /* Сообщение ВК стиль */
+        .vk-message {
+            background: rgba(20, 30, 50, 0.5);
+            border-left: 4px solid #7ac7ff;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 12px 12px 0;
+            animation: glow 3s infinite alternate;
+        }
+        
+        @keyframes glow {
+            0% { border-left-color: #3a6ea5; box-shadow: 0 0 10px rgba(0,0,0,0); }
+            100% { border-left-color: #7ac7ff; box-shadow: 0 0 20px rgba(122, 199, 255, 0.2); }
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a3f66, #0a1a2a);
+            border: 2px solid #7ac7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #7ac7ff;
+            box-shadow: 0 0 20px #7ac7ff;
+        }
+        
+        .sender {
+            font-size: 20px;
+            color: white;
+            letter-spacing: 2px;
+        }
+        
+        .sender small {
+            color: #6a8fb0;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        
+        .message-text {
+            font-size: 22px;
+            line-height: 1.5;
+            color: #d0e4ff;
+            padding: 10px 0;
+            word-break: break-word;
+        }
+        
+        .message-time {
+            text-align: right;
+            color: #4a6b8f;
+            font-size: 13px;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+        
+        /* Комната, описание */
+        .room-description {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border: 1px dashed #3a6ea5;
+            font-style: italic;
+            line-height: 1.8;
+            color: #aac9ff;
+        }
+        
+        /* Кнопка действия */
+        .action-area {
+            text-align: center;
+            margin: 30px 0 20px;
+        }
+        
+        .action-btn {
+            background: transparent;
+            border: 2px solid #7ac7ff;
+            color: #7ac7ff;
+            padding: 18px 40px;
+            font-size: 24px;
+            font-family: 'Inter', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 50px;
+            letter-spacing: 6px;
+            box-shadow: 0 0 20px rgba(122, 199, 255, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(122, 199, 255, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(122, 199, 255, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(122, 199, 255, 0.3); }
+        }
+        
+        .action-btn:hover {
+            background: #7ac7ff;
+            color: black;
+            box-shadow: 0 0 60px #7ac7ff;
+        }
+        
+        /* Подсказка */
+        .hint {
+            color: #4a6b8f;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 20px;
+            letter-spacing: 2px;
+        }
+        
+        /* Кнопка назад */
+        .back-button {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .back-btn {
+            background: transparent;
+            border: 1px solid #3a6ea5;
+            color: #6a8fb0;
+            padding: 8px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 2px;
+            border-radius: 30px;
+        }
+        
+        .back-btn:hover {
+            border-color: #7ac7ff;
+            color: #7ac7ff;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Фоны -->
+    <div class="background"></div>
+    <div class="stars"></div>
+    <div class="lamp"></div>
+    <div class="lamp2"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+    
+    <!-- Глава 0 -->
+    <div class="game-container">
+        <div class="chapter-header">
+            <div class="chapter-title">◈ ГЛАВА 0: VK_ПРИЗЫВ ◈</div>
+            <div class="time" id="time">23:47</div>
+        </div>
+        
+        <!-- Описание комнаты -->
+        <div class="room-description" id="roomDesc">
+            Балаково. Твоя квартира. 47-я. 3 этаж.<br>
+            Ты сидишь за компьютером. В наушниках — тишина.<br>
+            В углу комнаты стоит старая лампа с синим светом.<br>
+            Ты её никогда не включал.<br>
+            <span style="color: #7ac7ff;">Она горит сама.</span>
+        </div>
+        
+        <!-- Сообщение ВК (появится позже) -->
+        <div class="vk-message" id="vkMessage" style="display: none;">
+            <div class="message-header">
+                <div class="avatar">👤</div>
+                <div class="sender">midnight_90_ru <small>онлайн</small></div>
+            </div>
+            <div class="message-text" id="messageText">
+                "Привет, Каспер. Ты в Балаково? 4 игры = 5 часов тишины."
+            </div>
+            <div class="message-time" id="messageTime">только что</div>
+        </div>
+        
+        <!-- Зона действия -->
+        <div class="action-area">
+            <button class="action-btn" id="actionBtn" onclick="nextStage()">НАЖМИ ПРОБЕЛ</button>
+        </div>
+        
+        <!-- Динамический текст -->
+        <div class="hint" id="hint">▶ Лампа мигает. Ты чувствуешь взгляд.</div>
+        
+        <!-- Кнопка назад в меню -->
+        <div class="back-button">
+            <button class="back-btn" onclick="goBack()">◄ В ТИШИНУ</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ЗВУКИ ====================
+        const sounds = {
+            fan: new Audio('fan.mp3'),
+            knock: new Audio('knock.mp3'),
+            whisper: new Audio('whisper.mp3'),
+            creak: new Audio('creak.mp3'),
+            noise: new Audio('noise.mp3')
+        };
+        
+        // Настройка звуков
+        if (sounds.fan) {
+            sounds.fan.loop = true;
+            sounds.fan.volume = 0.2;
+            try { sounds.fan.play(); } catch(e) {}
+        }
+        
+        // ==================== СЦЕНАРИЙ ====================
+        let stage = 0; // 0: начало, 1: стук, 2: сообщение, 3: финал главы
+        
+        const roomDesc = document.getElementById('roomDesc');
+        const vkMessage = document.getElementById('vkMessage');
+        const actionBtn = document.getElementById('actionBtn');
+        const hint = document.getElementById('hint');
+        const timeEl = document.getElementById('time');
+        const messageText = document.getElementById('messageText');
+        
+        function nextStage() {
+            // Звук нажатия
+            if (sounds.knock) {
+                try { sounds.knock.play(); } catch(e) {}
+            }
+            
+            if (stage === 0) {
+                // Этап 1: Стук в потолок
+                stage = 1;
+                roomDesc.innerHTML = `Балаково. Твоя квартира. 47-я. 3 этаж.<br>
+                    Ты сидишь за компьютером. В наушниках — тишина.<br>
+                    В углу комнаты стоит старая лампа с синим светом.<br>
+                    <span style="color: #7ac7ff;">Она горит сама.</span><br><br>
+                    <span style="color: #ffaa00;">И вдруг — СТУК. В потолок.</span>`;
+                
+                hint.innerHTML = '▶ Ты поднимаешь глаза. Дверца на чердак приоткрыта.';
+                actionBtn.innerHTML = 'ОТВЕТИТЬ СТУКОМ';
+                
+                // Звук стука
+                if (sounds.knock) {
+                    setTimeout(() => {
+                        try { sounds.knock.play(); } catch(e) {}
+                    }, 500);
+                }
+                
+                // Скрип чердака
+                if (sounds.creak) {
+                    setTimeout(() => {
+                        try { sounds.creak.play(); } catch(e) {}
+                    }, 1500);
+                }
+                
+            } else if (stage === 1) {
+                // Этап 2: Появление сообщения
+                stage = 2;
+                vkMessage.style.display = 'block';
+                roomDesc.innerHTML = `Ты смотришь на экран. На рабочем столе — новый файл.<br>
+                    <span style="color: #7ac7ff;">гость_с_чердака.exe</span><br>
+                    Вес: 0 КБ. Создан: сегодня, 23:47.`;
+                
+                hint.innerHTML = '▶ Сообщение ВК мигает. От кого оно?';
+                actionBtn.innerHTML = 'ПРОЧИТАТЬ СООБЩЕНИЕ';
+                
+                // Шёпот
+                if (sounds.whisper) {
+                    setTimeout(() => {
+                        try { sounds.whisper.play(); } catch(e) {}
+                    }, 1000);
+                }
+                
+            } else if (stage === 2) {
+                // Этап 3: Финальный выбор
+                stage = 3;
+                messageText.innerHTML = '"Не бойся. Я сверху. Давай играть? Нажми пробел, если хочешь увидеть."';
+                roomDesc.innerHTML = `Синий свет заливает комнату. Тени на стене шевелятся.<br>
+                    Ты чувствуешь чьё-то присутствие за спиной.<br>
+                    Но когда оборачиваешься — там никого.<br>
+                    <span style="color: #7ac7ff;">Только лампа пульсирует в такт твоему сердцу.</span>`;
+                
+                hint.innerHTML = '▶ ГЛАВА 0 ЗАВЕРШЕНА. ТЫ ГОТОВ К ГЛАВЕ 1?';
+                actionBtn.innerHTML = 'ВОЙТИ В ГЛАВУ 1';
+                
+                // Финальные звуки
+                if (sounds.noise) {
+                    try { sounds.noise.play(); } catch(e) {}
+                }
+                
+                if (sounds.whisper) {
+                    setTimeout(() => {
+                        try { sounds.whisper.play(); } catch(e) {}
+                    }, 2000);
+                }
+                
+            } else if (stage === 3) {
+                // Переход к главе 1
+                window.location.href = 'chapter1.html';
+            }
+            
+            // Меняем время для атмосферы
+            timeEl.innerHTML = '23:48';
+        }
+        
+        function goBack() {
+            // Останавливаем звуки
+            for (let key in sounds) {
+                try { sounds[key].pause(); } catch(e) {}
+            }
+            window.location.href = 'index.html';
+        }
+        
+        // Управление с клавиатуры (пробел)
+        document.body.onkeydown = function(e) {
+            if (e.keyCode === 32) { // пробел
+                e.preventDefault();
+                nextStage();
+            } else if (e.keyCode === 27) { // ESC
+                goBack();
+            }
+        };
+        
+        // Эффект лампы при загрузке
+        window.onload = function() {
+            // Небольшая задержка перед первым стуком (авто)
+            setTimeout(() => {
+                if (stage === 0) {
+                    // Автоматический стук для атмосферы
+                    if (sounds.knock) {
+                        try { sounds.knock.play(); } catch(e) {}
+                    }
+                }
+            }, 3000);
+        };
+    </script>
+</body>
+</html>

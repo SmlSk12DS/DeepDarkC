@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepDark — Глава 6: B3N_EXE ЗАГРУЗКА</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #03050a;
+            color: #aaccff;
+            font-family: 'Inter', 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Финальный фон */
+        .background {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 30%, #1a0a2a, #010103 90%);
+            animation: slowDrift 60s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+        
+        /* Цифровой шум */
+        .digital-noise {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(100, 0, 255, 0.02) 0px,
+                rgba(255, 0, 100, 0.02) 2px,
+                transparent 4px
+            );
+            animation: noiseShift 0.3s infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        @keyframes noiseShift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(0, 5px); }
+        }
+        
+        /* Пульсирующие лампы */
+        .purple-lamp {
+            position: absolute;
+            top: 20%;
+            right: 20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(150, 50, 255, 0.2), transparent 70%);
+            filter: blur(70px);
+            animation: purplePulse 2s infinite alternate;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        @keyframes purplePulse {
+            0% { opacity: 0.1; transform: scale(0.9); }
+            100% { opacity: 0.4; transform: scale(1.3); }
+        }
+        
+        .red-lamp {
+            position: absolute;
+            bottom: 10%;
+            left: 10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 50, 50, 0.15), transparent 70%);
+            filter: blur(50px);
+            animation: redPulse 3s infinite alternate;
+            z-index: 3;
+        }
+        
+        @keyframes redPulse {
+            0% { opacity: 0.1; transform: scale(0.9); }
+            100% { opacity: 0.3; transform: scale(1.2); }
+        }
+        
+        /* Эффекты */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 30%, rgba(0, 0, 0, 0.9) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(150, 0, 255, 0.02) 0px, rgba(255, 0, 100, 0.02) 1px, transparent 2px);
+            z-index: 16;
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+        
+        /* Основной контейнер */
+        .game-container {
+            position: relative;
+            z-index: 20;
+            width: 90%;
+            max-width: 800px;
+            background: rgba(15, 5, 25, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2px solid rgba(150, 50, 255, 0.5);
+            box-shadow: 0 0 100px rgba(150, 0, 255, 0.3), inset 0 0 50px rgba(150, 0, 255, 0.2);
+            border-radius: 16px;
+            padding: 40px;
+            animation: appear 1s ease-out;
+            text-align: center;
+        }
+        
+        @keyframes appear {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Шапка */
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(150, 50, 255, 0.6);
+        }
+        
+        .chapter-title {
+            font-size: 32px;
+            color: #b07cff;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            text-shadow: 0 0 20px #aa55ff;
+            animation: titleFlicker 2s infinite;
+        }
+        
+        @keyframes titleFlicker {
+            0% { opacity: 1; }
+            5% { opacity: 0.5; }
+            10% { opacity: 1; }
+            15% { opacity: 0.7; }
+            20% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+        
+        .warning-sign {
+            background: rgba(80, 20, 80, 0.8);
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 2px solid #b07cff;
+            color: #d0a0ff;
+            font-size: 18px;
+            font-weight: bold;
+            animation: warningBlink 1s infinite;
+        }
+        
+        @keyframes warningBlink {
+            0% { box-shadow: 0 0 10px #b07cff; }
+            50% { box-shadow: 0 0 30px #b07cff; }
+            100% { box-shadow: 0 0 10px #b07cff; }
+        }
+        
+        /* Финальный файл */
+        .final-file {
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #b07cff;
+            border-radius: 20px;
+            position: relative;
+        }
+        
+        .file-icon {
+            font-size: 64px;
+            color: #b07cff;
+            margin-bottom: 20px;
+            animation: iconPulse 1.5s infinite;
+        }
+        
+        @keyframes iconPulse {
+            0% { transform: scale(1); text-shadow: 0 0 20px #b07cff; }
+            50% { transform: scale(1.1); text-shadow: 0 0 50px #b07cff; }
+            100% { transform: scale(1); text-shadow: 0 0 20px #b07cff; }
+        }
+        
+        .file-name {
+            font-size: 48px;
+            color: #d0a0ff;
+            font-family: monospace;
+            margin-bottom: 15px;
+            letter-spacing: 4px;
+            word-break: break-word;
+        }
+        
+        .file-size {
+            font-size: 24px;
+            color: #a06ac0;
+            margin-bottom: 30px;
+        }
+        
+        /* Прогресс-бар */
+        .download-progress {
+            margin: 40px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: #b07cff;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+        
+        .progress-bar-big {
+            height: 30px;
+            background: rgba(30, 10, 40, 0.8);
+            border: 2px solid #b07cff;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill-big {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7a3fb0, #b07cff, #e0b0ff);
+            box-shadow: 0 0 40px #b07cff;
+            transition: width 0.1s linear;
+        }
+        
+        .progress-blink {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 20px,
+                rgba(255, 255, 255, 0.2) 20px,
+                rgba(255, 255, 255, 0.2) 40px
+            );
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        /* Счетчик */
+        .counter-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 40px 0;
+        }
+        
+        .counter-box {
+            text-align: center;
+        }
+        
+        .counter-label {
+            font-size: 16px;
+            color: #a06ac0;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .counter-value {
+            font-size: 64px;
+            color: #d0a0ff;
+            text-shadow: 0 0 30px #b07cff;
+            font-weight: bold;
+        }
+        
+        /* Лог */
+        .download-log {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #b07cff;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 16px;
+            color: #c090e0;
+            max-height: 150px;
+            overflow-y: auto;
+            text-align: left;
+        }
+        
+        .log-line {
+            margin: 8px 0;
+            animation: fadeIn 0.5s;
+        }
+        
+        .log-line.new {
+            color: #e0b0ff;
+        }
+        
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Системное сообщение */
+        .system-message {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(80, 20, 80, 0.4);
+            border-left: 6px solid #b07cff;
+            font-size: 18px;
+            color: #e0b0ff;
+            letter-spacing: 2px;
+            border-radius: 0 12px 12px 0;
+        }
+        
+        /* Кнопка назад */
+        .back-button {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .back-btn {
+            background: transparent;
+            border: 1px solid #7a3fb0;
+            color: #a06ac0;
+            padding: 12px 40px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 3px;
+            border-radius: 40px;
+        }
+        
+        .back-btn:hover {
+            border-color: #b07cff;
+            color: #d0a0ff;
+            box-shadow: 0 0 30px rgba(176, 124, 255, 0.4);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Фоны -->
+    <div class="background"></div>
+    <div class="digital-noise"></div>
+    <div class="purple-lamp"></div>
+    <div class="red-lamp"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+    
+    <!-- Глава 6 -->
+    <div class="game-container">
+        <div class="chapter-header">
+            <div class="chapter-title">◈ ГЛАВА 6: B3N_EXE ◈</div>
+            <div class="warning-sign">⚠️ ФИНАЛ ⚠️</div>
+        </div>
+        
+        <!-- Финальный файл -->
+        <div class="final-file">
+            <div class="file-icon">⚡</div>
+            <div class="file-name">B3n_Exe.exe</div>
+            <div class="file-size">9 испытаний = свобода</div>
+        </div>
+        
+        <!-- Прогресс загрузки -->
+        <div class="download-progress">
+            <div class="progress-label">
+                <span>ЗАГРУЗКА ИСПЫТАНИЙ</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-big">
+                <div class="progress-fill-big" id="progressFill" style="width: 0%;"></div>
+                <div class="progress-blink"></div>
+            </div>
+        </div>
+        
+        <!-- Счетчик испытаний -->
+        <div class="counter-container">
+            <div class="counter-box">
+                <div class="counter-label">ИСПЫТАНИЙ</div>
+                <div class="counter-value" id="trialsCount">0</div>
+            </div>
+            <div class="counter-box">
+                <div class="counter-label">ВРЕМЯ</div>
+                <div class="counter-value" id="timeCount">0</div>
+            </div>
+        </div>
+        
+        <!-- Лог загрузки -->
+        <div class="download-log" id="downloadLog">
+            <div class="log-line">> Инициализация финального протокола...</div>
+            <div class="log-line">> Загрузка B3n_Exe.exe</div>
+            <div class="log-line">> Подготовка испытаний...</div>
+        </div>
+        
+        <!-- Системное сообщение -->
+        <div class="system-message" id="systemMsg">
+            ⚡ 9 ИСПЫТАНИЙ ЖДУТ ТЕБЯ. ТЫ ГОТОВ?
+        </div>
+        
+        <!-- Кнопка назад -->
+        <div class="back-button">
+            <button class="back-btn" onclick="goBack()">◄ НАЗАД</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ЗВУКИ ====================
+        const sounds = {
+            fan: new Audio('fan.mp3'),
+            knock: new Audio('knock.mp3'),
+            whisper: new Audio('whisper.mp3'),
+            creak: new Audio('creak.mp3'),
+            noise: new Audio('noise.mp3')
+        };
+        
+        // Настройка звуков
+        if (sounds.fan) {
+            sounds.fan.loop = true;
+            sounds.fan.volume = 0.2;
+            try { sounds.fan.play(); } catch(e) {}
+        }
+        
+        if (sounds.noise) {
+            sounds.noise.loop = true;
+            sounds.noise.volume = 0.2;
+            try { sounds.noise.play(); } catch(e) {}
+        }
+        
+        // ==================== ИГРОВЫЕ ПЕРЕМЕННЫЕ ====================
+        let progress = 0;
+        let trials = 0;
+        let time = 0;
+        let interval;
+        let timeInterval;
+        let gameActive = true;
+        
+        // Элементы
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const trialsCount = document.getElementById('trialsCount');
+        const timeCount = document.getElementById('timeCount');
+        const downloadLog = document.getElementById('downloadLog');
+        const systemMsg = document.getElementById('systemMsg');
+        
+        // Лог сообщений
+        const logMessages = [
+            "> Проверка целостности файлов...",
+            "> Обнаружено 9 испытаний",
+            "> Испытание 1: Глаза в стене",
+            "> Испытание 2: Шёпот Каспер_Балаково",
+            "> Испытание 3: Сканер лица",
+            "> Испытание 4: Шесть теней",
+            "> Испытание 5: Синяя лампа",
+            "> Испытание 6: Голос с чердака",
+            "> Испытание 7: Отражение в мониторе",
+            "> Испытание 8: Последний вопрос",
+            "> Испытание 9: Встреча",
+            "> Калибровка сложности...",
+            "> Сложность: глубокая",
+            "> Загрузка окружения...",
+            "> Комната: 47",
+            "> Время: 23:47",
+            "> Присутствие: обнаружено",
+            "> Объект: SCP-090-RU",
+            "> Статус: активен",
+            "> Расстояние: близко",
+            "> Финальная подготовка..."
+        ];
+        
+        let logIndex = 0;
+        
+        // Запуск загрузки
+        function startDownload() {
+            interval = setInterval(() => {
+                if (!gameActive) return;
+                
+                progress += 1.5;
+                
+                // Случайные испытания
+                if (Math.random() < 0.1 && trials < 9) {
+                    trials++;
+                    trialsCount.innerText = trials;
+                    
+                    // Звук при новом испытании
+                    if (sounds.knock) {
+                        try { sounds.knock.play(); } catch(e) {}
+                    }
+                    
+                    // Добавляем в лог
+                    if (trials <= logMessages.length) {
+                        addLogMessage(logMessages[trials - 1]);
+                    }
+                }
+                
+                // Обновляем прогресс
+                if (progress > 100) progress = 100;
+                progressFill.style.width = progress + '%';
+                progressPercent.innerText = Math.floor(progress) + '%';
+                
+                // Проверка завершения
+                if (progress >= 100 && trials >= 9) {
+                    completeDownload();
+                } else if (progress >= 100 && trials < 9) {
+                    // Если прогресс полный, но испытаний мало - ждём
+                    progress = 99;
+                    progressFill.style.width = '99%';
+                    progressPercent.innerText = '99%';
+                }
+            }, 100);
+            
+            // Счётчик времени
+            timeInterval = setInterval(() => {
+                if (!gameActive) return;
+                time++;
+                timeCount.innerText = time;
+            }, 1000);
+        }
+        
+        function addLogMessage(msg) {
+            const line = document.createElement('div');
+            line.className = 'log-line new';
+            line.innerText = msg;
+            downloadLog.appendChild(line);
+            downloadLog.scrollTop = downloadLog.scrollHeight;
+        }
+        
+        function completeDownload() {
+            gameActive = false;
+            clearInterval(interval);
+            clearInterval(timeInterval);
+            
+            // Финальный лог
+            addLogMessage("> ЗАГРУЗКА ЗАВЕРШЕНА");
+            addLogMessage("> 9 ИСПЫТАНИЙ ГОТОВЫ");
+            addLogMessage("> ФИНАЛ БЛИЗКО");
+            
+            // Обновляем сообщение
+            systemMsg.innerHTML = '⚡ ВСЕ 9 ИСПЫТАНИЙ ЗАГРУЖЕНЫ. ПЕРЕХОД ЧЕРЕЗ 5 СЕКУНД...';
+            
+            // Звуки финала
+            if (sounds.noise) {
+                try { sounds.noise.play(); } catch(e) {}
+            }
+            
+            if (sounds.whisper) {
+                setTimeout(() => {
+                    try { sounds.whisper.play(); } catch(e) {}
+                }, 2000);
+            }
+            
+            if (sounds.creak) {
+                setTimeout(() => {
+                    try { sounds.creak.play(); } catch(e) {}
+                }, 3500);
+            }
+            
+            // Переход на главу 7
+            setTimeout(() => {
+                window.location.href = 'chapter7.html';
+            }, 5000);
+        }
+        
+        function goBack() {
+            if (confirm('Вернуться в меню?')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Управление с клавиатуры
+        document.body.onkeydown = function(e) {
+            if (e.keyCode === 27) { // ESC
+                goBack();
+            } else if (e.keyCode === 32) { // пробел
+                e.preventDefault();
+                // Ускорить загрузку
+                if (gameActive) {
+                    progress += 5;
+                    if (progress > 100) progress = 100;
+                    progressFill.style.width = progress + '%';
+                    progressPercent.innerText = Math.floor(progress) + '%';
+                    
+                    if (sounds.knock) {
+                        try { sounds.knock.play(); } catch(e) {}
+                    }
+                    
+                    systemMsg.innerHTML = '⚡ УСКОРЕНИЕ ЗАГРУЗКИ...';
+                }
+            }
+        };
+        
+        // Старт
+        window.onload = function() {
+            startDownload();
+            
+            // Начальные значения
+            trialsCount.innerText = trials;
+            timeCount.innerText = time;
+            
+            // Небольшая задержка перед первым логом
+            setTimeout(() => {
+                addLogMessage("> Обнаружен объект B3n_Exe");
+            }, 2000);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepDark — Глава 5: ДАРКТУБ 100</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #03050a;
+            color: #aaccff;
+            font-family: 'Inter', 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Глубокий фон */
+        .background {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 40% 40%, #0a0a1a, #010103 90%);
+            animation: slowDrift 120s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+        
+        /* Эффект видеошума */
+        .video-noise {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 200, 0.02) 0px,
+                rgba(100, 100, 255, 0.02) 2px,
+                transparent 4px
+            );
+            animation: noiseShift 0.4s infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        @keyframes noiseShift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(0, 8px); }
+        }
+        
+        /* Синяя лампа */
+        .blue-lamp {
+            position: absolute;
+            bottom: 10%;
+            right: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(60, 160, 255, 0.15), transparent 70%);
+            filter: blur(60px);
+            animation: bluePulse 8s infinite alternate;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        @keyframes bluePulse {
+            0% { opacity: 0.1; transform: scale(0.9); }
+            100% { opacity: 0.3; transform: scale(1.1); }
+        }
+        
+        /* Красная лампа */
+        .red-lamp {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(200, 50, 50, 0.1), transparent 70%);
+            filter: blur(50px);
+            animation: redPulse 12s infinite alternate;
+            z-index: 3;
+        }
+        
+        @keyframes redPulse {
+            0% { opacity: 0.05; }
+            100% { opacity: 0.15; }
+        }
+        
+        /* Эффекты старого видео */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.8) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 200, 255, 0.02) 0px, rgba(100, 100, 255, 0.02) 1px, transparent 2px);
+            z-index: 16;
+            pointer-events: none;
+            animation: scan 12s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+        
+        /* Основной контейнер — видеоплеер */
+        .game-container {
+            position: relative;
+            z-index: 20;
+            width: 95%;
+            max-width: 1000px;
+            background: rgba(5, 5, 15, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            box-shadow: 0 0 80px rgba(0, 100, 200, 0.2), inset 0 0 40px rgba(0, 100, 200, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            animation: appear 1s ease-out;
+        }
+        
+        @keyframes appear {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Шапка — DARKTUBE */
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(100, 180, 255, 0.3);
+        }
+        
+        .chapter-title {
+            font-size: 32px;
+            color: #7ac7ff;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            text-shadow: 0 0 20px #7ac7ff;
+        }
+        
+        .channel-name {
+            background: rgba(20, 30, 50, 0.6);
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid #3a6ea5;
+            color: #aac9ff;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+        
+        /* Видеоплеер */
+        .video-player {
+            background: #000000;
+            border: 2px solid #2a4b6e;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            aspect-ratio: 16 / 9;
+            position: relative;
+        }
+        
+        .video-screen {
+            width: 100%;
+            height: 100%;
+            background: #0a0a1a;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .video-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 1s ease;
+        }
+        
+        .video-placeholder {
+            font-size: 48px;
+            color: #2a4b6e;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .video-caption {
+            font-size: 28px;
+            color: #aac9ff;
+            text-shadow: 0 0 20px #3a6ea5;
+            letter-spacing: 4px;
+            animation: flicker 3s infinite;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        @keyframes flicker {
+            0% { opacity: 0.8; }
+            5% { opacity: 0.3; }
+            10% { opacity: 0.8; }
+            15% { opacity: 0.5; }
+            20% { opacity: 0.8; }
+            100% { opacity: 0.8; }
+        }
+        
+        .video-timestamp {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            color: #6a8fb0;
+            font-family: monospace;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #3a6ea5;
+        }
+        
+        /* Прогресс видео */
+        .video-progress-container {
+            margin: 20px 0;
+        }
+        
+        .video-progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #6a8fb0;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+        
+        .video-progress-bar {
+            height: 8px;
+            background: rgba(20, 30, 50, 0.6);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .video-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3a6ea5, #7ac7ff);
+            box-shadow: 0 0 20px #7ac7ff;
+            transition: width 0.1s linear;
+        }
+        
+        /* Элементы управления */
+        .video-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            gap: 20px;
+        }
+        
+        .video-counter {
+            font-size: 28px;
+            color: #7ac7ff;
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 25px;
+            border-radius: 40px;
+            border: 1px solid #3a6ea5;
+            letter-spacing: 3px;
+        }
+        
+        .video-counter span {
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 15px #7ac7ff;
+        }
+        
+        .video-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .video-btn {
+            background: transparent;
+            border: 2px solid #3a6ea5;
+            color: #aac9ff;
+            padding: 12px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 40px;
+            letter-spacing: 2px;
+        }
+        
+        .video-btn:hover {
+            background: #1a3f66;
+            border-color: #7ac7ff;
+            color: white;
+            box-shadow: 0 0 30px #3a6ea5;
+        }
+        
+        .video-btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        .video-btn.play {
+            background: #1a3f66;
+            border-color: #7ac7ff;
+            color: white;
+        }
+        
+        /* Описание видео */
+        .video-description {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(10, 15, 30, 0.5);
+            border-left: 4px solid #7ac7ff;
+            border-radius: 0 12px 12px 0;
+            font-size: 18px;
+            line-height: 1.6;
+            color: #b0d4ff;
+            min-height: 80px;
+        }
+        
+        /* Системное сообщение */
+        .system-message {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 20, 40, 0.5);
+            border-left: 4px solid #7ac7ff;
+            font-size: 16px;
+            color: #aac9ff;
+        }
+        
+        /* Кнопка назад */
+        .back-button {
+            margin-top: 25px;
+            text-align: center;
+        }
+        
+        .back-btn {
+            background: transparent;
+            border: 1px solid #3a6ea5;
+            color: #6a8fb0;
+            padding: 10px 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 3px;
+            border-radius: 40px;
+        }
+        
+        .back-btn:hover {
+            border-color: #7ac7ff;
+            color: #7ac7ff;
+            box-shadow: 0 0 20px rgba(122, 199, 255, 0.3);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Фоны -->
+    <div class="background"></div>
+    <div class="video-noise"></div>
+    <div class="blue-lamp"></div>
+    <div class="red-lamp"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+    
+    <!-- Глава 5 -->
+    <div class="game-container">
+        <div class="chapter-header">
+            <div class="chapter-title">◈ ДАРКТУБ 100 ◈</div>
+            <div class="channel-name">канал: полуночный_90</div>
+        </div>
+        
+        <!-- Видеоплеер -->
+        <div class="video-player">
+            <div class="video-screen" id="videoScreen">
+                <div class="video-content" id="videoContent">
+                    <div class="video-placeholder">📼</div>
+                    <div class="video-caption" id="videoCaption">РОЛИК 1 / 100</div>
+                </div>
+                <div class="video-timestamp" id="videoTimestamp">00:00 / 00:03</div>
+            </div>
+        </div>
+        
+        <!-- Прогресс видео -->
+        <div class="video-progress-container">
+            <div class="video-progress-label">
+                <span>ПРОСМОТРЕНО</span>
+                <span id="progressPercent">1%</span>
+            </div>
+            <div class="video-progress-bar" onclick="seekVideo(event)">
+                <div class="video-progress-fill" id="videoProgressFill" style="width: 1%;"></div>
+            </div>
+        </div>
+        
+        <!-- Управление -->
+        <div class="video-controls">
+            <div class="video-counter" id="videoCounter">
+                <span id="currentVideo">1</span> / 100
+            </div>
+            <div class="video-buttons">
+                <button class="video-btn" id="prevBtn" onclick="prevVideo()" disabled>◄ НАЗАД</button>
+                <button class="video-btn play" id="playBtn" onclick="togglePlay()">⏸ ПАУЗА</button>
+                <button class="video-btn" id="nextBtn" onclick="nextVideo()">ДАЛЬШЕ ►</button>
+            </div>
+        </div>
+        
+        <!-- Описание видео -->
+        <div class="video-description" id="videoDescription">
+            Ролик 1. Человек идёт по ночному городу. Балаково. Узнаёшь улицу?
+        </div>
+        
+        <!-- Системное сообщение -->
+        <div class="system-message" id="systemMsg">
+            ⚡ ПРОСМОТР 100 РОЛИКОВ. ДО КОНЦА ЕЩЁ ДАЛЕКО.
+        </div>
+        
+        <!-- Кнопка назад -->
+        <div class="back-button">
+            <button class="back-btn" onclick="goBack()">◄ НАЗАД</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ЗВУКИ ====================
+        const sounds = {
+            fan: new Audio('fan.mp3'),
+            knock: new Audio('knock.mp3'),
+            whisper: new Audio('whisper.mp3'),
+            creak: new Audio('creak.mp3'),
+            noise: new Audio('noise.mp3')
+        };
+        
+        // Настройка звуков
+        if (sounds.fan) {
+            sounds.fan.loop = true;
+            sounds.fan.volume = 0.2;
+            try { sounds.fan.play(); } catch(e) {}
+        }
+        
+        if (sounds.noise) {
+            sounds.noise.loop = true;
+            sounds.noise.volume = 0.1;
+            try { sounds.noise.play(); } catch(e) {}
+        }
+        
+        // ==================== ИГРОВЫЕ ПЕРЕМЕННЫЕ ====================
+        let currentVideo = 1;
+        const totalVideos = 100;
+        let playing = true;
+        let videoInterval;
+        let progress = 0; // 0-100%
+        
+        // Описания роликов (каждое следующее всё ближе к игроку)
+        const descriptions = [
+            "Ролик 1. Человек идёт по ночному городу. Балаково. Узнаёшь улицу?",
+            "Ролик 5. Тот же человек. Он заходит в подъезд. Твой подъезд?",
+            "Ролик 10. Лестница. Третий этаж. Квартира 47.",
+            "Ролик 15. Дверь. Она приоткрыта. Внутри горит синий свет.",
+            "Ролик 20. Комната. Кто-то сидит за компьютером. Спина.",
+            "Ролик 25. Крупнее. Знакомая одежда. Знакомые волосы.",
+            "Ролик 30. Экран монитора. На нём — эта игра.",
+            "Ролик 35. Руки на клавиатуре. Они нажимают клавиши.",
+            "Ролик 40. Лицо в профиль. Ты узнаёшь себя?",
+            "Ролик 45. Анфас. Это ты. Это всегда был ты.",
+            "Ролик 50. Ты смотришь в камеру. Ты знаешь, что за тобой следят.",
+            "Ролик 55. Ты отводишь взгляд. На стене — тени. Их шесть.",
+            "Ролик 60. Тени движутся. Они приближаются.",
+            "Ролик 65. Одна из теней — мальчик. Он стоит в углу.",
+            "Ролик 70. Мальчик подходит ближе. У него твои глаза.",
+            "Ролик 75. Он садится рядом. Он смотрит на экран вместе с тобой.",
+            "Ролик 80. Он шепчет: 'Ты долго шёл. Я ждал.'",
+            "Ролик 85. Камера показывает комнату со стороны. Вы сидите вдвоём.",
+            "Ролик 90. Но ты один. Второго стула нет.",
+            "Ролик 91. Ты оборачиваешься. Никого.",
+            "Ролик 92. Но в углу — синий свет. Он пульсирует.",
+            "Ролик 93. Свет становится ярче. Он заполняет комнату.",
+            "Ролик 94. Ты чувствуешь дыхание на затылке.",
+            "Ролик 95. Не оборачивайся. Пожалуйста.",
+            "Ролик 96. Он совсем близко. Его рука на твоём плече.",
+            "Ролик 97. Ты чувствуешь холод. Но не страх.",
+            "Ролик 98. Он не злой. Он просто хочет, чтобы ты знал.",
+            "Ролик 99. Что ты не один. Никогда не был один.",
+            "Ролик 100. Пусто. Чёрный экран. Тишина. Ты чувствуешь взгляд."
+        ];
+        
+        // Заголовки роликов
+        function getCaptionForVideo(num) {
+            if (num === 100) return "РОЛИК 100 / 100 — ТИШИНА";
+            if (num >= 95) return `РОЛИК ${num} / 100 — РЯДОМ`;
+            if (num >= 90) return `РОЛИК ${num} / 100 — ОДИН?`;
+            if (num >= 80) return `РОЛИК ${num} / 100 — ШЁПОТ`;
+            if (num >= 70) return `РОЛИК ${num} / 100 — МАЛЬЧИК`;
+            if (num >= 60) return `РОЛИК ${num} / 100 — ТЕНИ`;
+            if (num >= 50) return `РОЛИК ${num} / 100 — ВЗГЛЯД`;
+            if (num >= 40) return `РОЛИК ${num} / 100 — ЛИЦО`;
+            if (num >= 30) return `РОЛИК ${num} / 100 — ЭКРАН`;
+            if (num >= 20) return `РОЛИК ${num} / 100 — КОМНАТА`;
+            if (num >= 10) return `РОЛИК ${num} / 100 — КВАРТИРА 47`;
+            return `РОЛИК ${num} / 100 — НАБЛЮДЕНИЕ`;
+        }
+        
+        // ==================== ФУНКЦИИ ====================
+        function updateDisplay() {
+            document.getElementById('currentVideo').innerText = currentVideo;
+            document.getElementById('videoCaption').innerText = getCaptionForVideo(currentVideo);
+            document.getElementById('videoDescription').innerText = getDescription();
+            
+            // Прогресс
+            const percent = Math.floor((currentVideo / totalVideos) * 100);
+            document.getElementById('progressPercent').innerText = percent + '%';
+            
+            // Кнопки
+            document.getElementById('prevBtn').disabled = currentVideo <= 1;
+            document.getElementById('nextBtn').disabled = currentVideo >= totalVideos;
+            
+            // Спецэффекты на важных роликах
+            if (currentVideo === 45 && sounds.whisper) {
+                try { sounds.whisper.play(); } catch(e) {}
+                document.getElementById('systemMsg').innerHTML = '👻 ШЁПОТ: "ЭТО ТЫ... ЭТО ВСЕГДА БЫЛ ТЫ"';
+            }
+            
+            if (currentVideo === 65 && sounds.creak) {
+                try { sounds.creak.play(); } catch(e) {}
+                document.getElementById('systemMsg').innerHTML = '🚪 КТО-ТО ШЕВЕЛИТСЯ В УГЛУ';
+            }
+            
+            if (currentVideo === 80 && sounds.whisper) {
+                try { sounds.whisper.play(); } catch(e) {}
+                document.getElementById('systemMsg').innerHTML = '👻 "ТЫ ДОЛГО ШЁЛ. Я ЖДАЛ."';
+            }
+            
+            if (currentVideo === 93) {
+                document.querySelector('.blue-lamp').style.animation = 'bluePulse 0.5s infinite alternate';
+                document.getElementById('systemMsg').innerHTML = '⚡ СВЕТ ЗАЛИВАЕТ КОМНАТУ';
+            }
+            
+            if (currentVideo === 96) {
+                document.getElementById('systemMsg').innerHTML = '⚡ ОН СОВСЕМ БЛИЗКО. НЕ ОБОРАЧИВАЙСЯ.';
+                if (sounds.knock) {
+                    try { sounds.knock.play(); } catch(e) {}
+                }
+            }
+            
+            if (currentVideo === 99) {
+                document.getElementById('systemMsg').innerHTML = '⚡ ПОСЛЕДНИЙ РОЛИК ПЕРЕД ТИШИНОЙ';
+            }
+            
+            if (currentVideo === 100) {
+                finalScene();
+            }
+        }
+        
+        function getDescription() {
+            if (currentVideo <= descriptions.length) {
+                return descriptions[currentVideo - 1];
+            }
+            return descriptions[descriptions.length - 1];
+        }
+        
+        function nextVideo() {
+            if (currentVideo < totalVideos) {
+                currentVideo++;
+                updateDisplay();
+                
+                // Звук переключения
+                if (sounds.knock) {
+                    try { sounds.knock.play(); } catch(e) {}
+                }
+                
+                // Сброс прогресса видео
+                progress = 0;
+                document.getElementById('videoProgressFill').style.width = '0%';
+                document.getElementById('videoTimestamp').innerHTML = '00:00 / 00:03';
+            }
+        }
+        
+        function prevVideo() {
+            if (currentVideo > 1) {
+                currentVideo--;
+                updateDisplay();
+                
+                // Звук переключения
+                if (sounds.knock) {
+                    try { sounds.knock.play(); } catch(e) {}
+                }
+                
+                // Сброс прогресса видео
+                progress = 0;
+                document.getElementById('videoProgressFill').style.width = '0%';
+                document.getElementById('videoTimestamp').innerHTML = '00:00 / 00:03';
+            }
+        }
+        
+        function togglePlay() {
+            playing = !playing;
+            const playBtn = document.getElementById('playBtn');
+            
+            if (playing) {
+                playBtn.innerHTML = '⏸ ПАУЗА';
+                startVideoProgress();
+            } else {
+                playBtn.innerHTML = '▶ ПУСК';
+                stopVideoProgress();
+            }
+        }
+        
+        function startVideoProgress() {
+            if (videoInterval) clearInterval(videoInterval);
+            
+            videoInterval = setInterval(() => {
+                if (!playing) return;
+                
+                progress += 0.5;
+                if (progress > 100) {
+                    progress = 0;
+                    // Автоматически переходим к следующему видео
+                    if (currentVideo < totalVideos) {
+                        nextVideo();
+                    } else if (currentVideo >= totalVideos) {
+                        // Финальный ролик
+                        progress = 100;
+                    }
+                }
+                
+                document.getElementById('videoProgressFill').style.width = progress + '%';
+                
+                // Обновление времени
+                const seconds = Math.floor((progress / 100) * 3);
+                document.getElementById('videoTimestamp').innerHTML = `00:0${seconds} / 00:03`;
+            }, 30);
+        }
+        
+        function stopVideoProgress() {
+            if (videoInterval) {
+                clearInterval(videoInterval);
+                videoInterval = null;
+            }
+        }
+        
+        function seekVideo(event) {
+            const bar = event.currentTarget;
+            const rect = bar.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const width = rect.width;
+            progress = (x / width) * 100;
+            if (progress > 100) progress = 100;
+            if (progress < 0) progress = 0;
+            
+            document.getElementById('videoProgressFill').style.width = progress + '%';
+            
+            const seconds = Math.floor((progress / 100) * 3);
+            document.getElementById('videoTimestamp').innerHTML = `00:0${seconds} / 00:03`;
+        }
+        
+        function finalScene() {
+            stopVideoProgress();
+            playing = false;
+            
+            // Финальный экран
+            document.getElementById('videoCaption').innerHTML = 'РОЛИК 100 / 100 — ТЫ';
+            document.getElementById('videoDescription').innerHTML = 'Пусто. Чёрный экран. Тишина. Ты чувствуешь взгляд. Он позади.';
+            document.getElementById('systemMsg').innerHTML = '⚡ ПОСЛЕДНИЙ РОЛИК. ОН ЗДЕСЬ. НЕ ОБОРАЧИВАЙСЯ.';
+            
+            // Отключаем кнопки
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('playBtn').disabled = true;
+            
+            // Звуки финала
+            if (sounds.whisper) {
+                setTimeout(() => {
+                    try { sounds.whisper.play(); } catch(e) {}
+                }, 2000);
+            }
+            
+            if (sounds.creak) {
+                setTimeout(() => {
+                    try { sounds.creak.play(); } catch(e) {}
+                }, 4000);
+            }
+            
+            // Переход на следующую главу
+            setTimeout(() => {
+                window.location.href = 'chapter6.html';
+            }, 6000);
+        }
+        
+        function goBack() {
+            if (confirm('Вернуться в меню?')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Управление с клавиатуры
+        document.body.onkeydown = function(e) {
+            if (e.keyCode === 37) { // стрелка влево
+                e.preventDefault();
+                prevVideo();
+            } else if (e.keyCode === 39) { // стрелка вправо
+                e.preventDefault();
+                nextVideo();
+            } else if (e.keyCode === 32) { // пробел
+                e.preventDefault();
+                togglePlay();
+            } else if (e.keyCode === 27) { // ESC
+                goBack();
+            }
+        };
+        
+        // Старт
+        window.onload = function() {
+            updateDisplay();
+            startVideoProgress();
+            
+            // Начинаем с 1
+            currentVideo = 1;
+        };
+    </script>
+</body>
+</html>
